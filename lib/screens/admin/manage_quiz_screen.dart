@@ -33,6 +33,13 @@ class ManageQuizScreen extends StatelessWidget {
               ),
             ],
           ),
+          const Padding(
+            padding: EdgeInsets.only(top: 8),
+            child: Text(
+              'Cipta permainan dengan soalan pilihan berganda, susun perkataan atau jigsaw huruf.',
+              style: TextStyle(fontSize: 13, color: AppColors.primaryDark),
+            ),
+          ),
           if (data.topics.isEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 8),

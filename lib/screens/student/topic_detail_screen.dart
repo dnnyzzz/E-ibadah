@@ -240,7 +240,7 @@ class _TopicDetailScreenState extends State<TopicDetailScreen> {
               width: double.infinity,
               child: ElevatedButton.icon(
                 icon: const Icon(Icons.quiz_outlined),
-                label: const Text('Ambil Kuiz untuk Topik Ini'),
+                label: const Text('Mainkan Kuiz Topik Ini'),
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute(
                       builder: (_) => QuizPlayScreen(quiz: quiz.first)),

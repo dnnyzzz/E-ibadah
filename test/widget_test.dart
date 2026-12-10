@@ -7,6 +7,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flame/game.dart';
 import 'package:provider/provider.dart';
 
 import 'package:e_ibadah/app.dart';
@@ -20,6 +21,7 @@ import 'package:e_ibadah/screens/student/student_login_screen.dart';
 import 'package:e_ibadah/screens/student/quiz_play_screen.dart';
 import 'package:e_ibadah/services/auth_service.dart';
 import 'package:e_ibadah/services/data_service.dart';
+import 'package:e_ibadah/widgets/frog_jump_game.dart';
 
 void main() {
   testWidgets(
@@ -113,7 +115,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Student can reorder jigsaw letters and submit the answer',
+  testWidgets('Student gets feedback after arranging jigsaw letters',
       (WidgetTester tester) async {
     await tester.binding.setSurfaceSize(const Size(400, 800));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -143,18 +145,72 @@ void main() {
       ),
     );
 
+    expect(find.byType(GameWidget<FrogJumpGame>), findsOneWidget);
     expect(
         find.text('Seret huruf untuk melengkapkan perkataan:'), findsOneWidget);
-    ElevatedButton submitButton() => tester
-        .widget<ElevatedButton>(find.widgetWithText(ElevatedButton, 'Hantar'));
-    expect(submitButton().onPressed, isNull);
-
     await tester.tap(find.byTooltip('Turunkan item').first);
     await tester.pumpAndSettle();
-    expect(submitButton().onPressed, isNotNull);
+    expect(find.text('Semak jawapan'), findsOneWidget);
 
-    await tester.tap(find.text('Hantar'));
+    await tester.tap(find.text('Semak jawapan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Hebat! Katak anda melompat lebih jauh!'), findsOneWidget);
+    final game = tester
+        .widget<GameWidget<FrogJumpGame>>(find.byType(GameWidget<FrogJumpGame>))
+        .game!;
+    expect(game.jumpCount, 1);
+
+    await tester.tap(find.text('Tamatkan permainan'));
     await tester.pumpAndSettle();
     expect(find.text('Skor anda: 1 / 1 (100%)'), findsOneWidget);
+
+    await tester.tap(find.text('Main semula'));
+    await tester.pumpAndSettle();
+    expect(find.text('Lengkapkan perkataan'), findsOneWidget);
+    final replayGame = tester
+        .widget<GameWidget<FrogJumpGame>>(find.byType(GameWidget<FrogJumpGame>))
+        .game!;
+    expect(replayGame.jumpCount, 0);
+    await tester.tap(find.byTooltip('Turunkan item').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Semak jawapan'));
+    await tester.pumpAndSettle();
+    expect(replayGame.jumpCount, 1);
+  });
+
+  testWidgets('Multiple-choice game reveals the right answer after a miss',
+      (WidgetTester tester) async {
+    final quiz = Quiz(
+      id: 'quiz-id',
+      title: 'Rukun Solat',
+      topicId: 'topic-id',
+      questions: [
+        QuizQuestion(
+          question: 'Apakah rukun pertama?',
+          options: const ['Berdiri', 'Niat'],
+          correctIndex: 1,
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider(create: (_) => AuthService()),
+          ChangeNotifierProvider(create: (_) => DataService()),
+        ],
+        child: MaterialApp(home: QuizPlayScreen(quiz: quiz)),
+      ),
+    );
+
+    await tester.tap(find.text('Berdiri'));
+    await tester.pump();
+    await tester.tap(find.text('Semak jawapan'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Belum tepat. Jawapan yang betul: Niat'), findsOneWidget);
+    await tester.tap(find.text('Tamatkan permainan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Skor anda: 0 / 1 (0%)'), findsOneWidget);
   });
 }

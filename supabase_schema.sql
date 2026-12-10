@@ -158,6 +158,160 @@ begin
   end if;
 end $$;
 
+-- ------------------------------------------------------------
+-- Tatacara Solat dan kuiz interaktif
+-- Dijalankan sekali; selamat diulang dan mengemas kini kandungan
+-- ------------------------------------------------------------
+do $$
+declare
+  tatacara_topic_id uuid;
+  tatacara_quiz_id uuid;
+begin
+  select id into tatacara_topic_id
+  from topics
+  where lower(title) = 'tatacara solat'
+  limit 1;
+
+  if tatacara_topic_id is null then
+    insert into topics (title, category, description, steps)
+    values (
+      'Tatacara Solat',
+      'solat',
+      'Tatacara solat merangkumi urutan amalan yang dimulakan dengan niat di dalam hati, berdiri tegak menghadap kiblat bagi yang berkemampuan, kemudian takbiratul ihram dengan mengangkat kedua-dua tangan dan mengucapkan Allahu Akbar. Selepas itu, baca doa Iftitah dan surah pilihan, khususnya Surah Al-Fatihah. Kemudian rukuk dengan meletakkan tangan di atas lutut, membongkokkan badan, meluruskan belakang dan membaca tasbih rukuk sebanyak sekurang-kurangnya sekali. Bangun dari rukuk dalam keadaan iktidal, luruskan badan dan membaca doa iktidal. Seterusnya sujud dengan menyentuh dahi, hidung, kedua-dua tapak tangan, lutut dan hujung jari kaki ke lantai. Bacaan tasbih sujud dilakukan sekurang-kurangnya sekali. Bangun duduk antara dua sujud dan baca doa duduk, kemudian sujud kali kedua. Untuk setiap rakaat, ulangi pergerakan berdiri, rukuk, iktidal dan dua kali sujud mengikut jumlah rakaat solat. Pada rakaat terakhir, duduk tahiyyat akhir dan baca Tahiyyat Akhir, selawat ke atas Nabi Muhammad SAW serta doa, kemudian tamatkan solat dengan memalingkan muka ke kanan dan mengucapkan salam, diikuti ke kiri dengan salam sekali lagi.',
+      array[
+        'Berdiri tegak menghadap kiblat dan berniat di dalam hati.',
+        'Takbiratul ihram: mengangkat kedua-dua tangan dan mengucapkan Allahu Akbar.',
+        'Letakkan tangan di dada, baca doa Iftitah, Surah Al-Fatihah dan surah pilihan.',
+        'Rukuk: membongkok dengan tenang, tangan di lutut, belakang lurus dan membaca tasbih rukuk.',
+        'Iktidal: bangun dari rukuk, luruskan badan dan membaca doa iktidal.',
+        'Sujud: sujud dengan dahi, hidung, kedua-dua tapak tangan, lutut dan hujung jari kaki menyentuh lantai.',
+        'Duduk antara dua sujud dan baca doa, kemudian lakukan sujud kali kedua.',
+        'Ulang pergerakan mengikut bilangan rakaat solat.',
+        'Pada rakaat terakhir, duduk tahiyyat akhir dan baca tahiyyat, selawat serta doa.',
+        'Tamatkan solat dengan memberi salam ke kanan dan ke kiri.'
+      ]::text[]
+    )
+    returning id into tatacara_topic_id;
+  else
+    update topics
+    set category = 'solat',
+        description = 'Tatacara solat merangkumi urutan amalan yang dimulakan dengan niat di dalam hati, berdiri tegak menghadap kiblat bagi yang berkemampuan, kemudian takbiratul ihram dengan mengangkat kedua-dua tangan dan mengucapkan Allahu Akbar. Selepas itu, baca doa Iftitah dan surah pilihan, khususnya Surah Al-Fatihah. Kemudian rukuk dengan meletakkan tangan di atas lutut, membongkokkan badan, meluruskan belakang dan membaca tasbih rukuk sebanyak sekurang-kurangnya sekali. Bangun dari rukuk dalam keadaan iktidal, luruskan badan dan membaca doa iktidal. Seterusnya sujud dengan menyentuh dahi, hidung, kedua-dua tapak tangan, lutut dan hujung jari kaki ke lantai. Bacaan tasbih sujud dilakukan sekurang-kurangnya sekali. Bangun duduk antara dua sujud dan baca doa duduk, kemudian sujud kali kedua. Untuk setiap rakaat, ulangi pergerakan berdiri, rukuk, iktidal dan dua kali sujud mengikut jumlah rakaat solat. Pada rakaat terakhir, duduk tahiyyat akhir dan baca Tahiyyat Akhir, selawat ke atas Nabi Muhammad SAW serta doa, kemudian tamatkan solat dengan memalingkan muka ke kanan dan mengucapkan salam, diikuti ke kiri dengan salam sekali lagi.',
+        steps = array[
+          'Berdiri tegak menghadap kiblat dan berniat di dalam hati.',
+          'Takbiratul ihram: mengangkat kedua-dua tangan dan mengucapkan Allahu Akbar.',
+          'Letakkan tangan di dada, baca doa Iftitah, Surah Al-Fatihah dan surah pilihan.',
+          'Rukuk: membongkok dengan tenang, tangan di lutut, belakang lurus dan membaca tasbih rukuk.',
+          'Iktidal: bangun dari rukuk, luruskan badan dan membaca doa iktidal.',
+          'Sujud: sujud dengan dahi, hidung, kedua-dua tapak tangan, lutut dan hujung jari kaki menyentuh lantai.',
+          'Duduk antara dua sujud dan baca doa, kemudian lakukan sujud kali kedua.',
+          'Ulang pergerakan mengikut bilangan rakaat solat.',
+          'Pada rakaat terakhir, duduk tahiyyat akhir dan baca tahiyyat, selawat serta doa.',
+          'Tamatkan solat dengan memberi salam ke kanan dan ke kiri.'
+        ]::text[]
+    where id = tatacara_topic_id;
+  end if;
+
+  select id into tatacara_quiz_id
+  from quizzes
+  where title = 'Kuiz: Tatacara Solat'
+    and topic_id = tatacara_topic_id
+  limit 1;
+
+  if tatacara_quiz_id is null then
+    insert into quizzes (title, topic_id)
+    values ('Kuiz: Tatacara Solat', tatacara_topic_id)
+    returning id into tatacara_quiz_id;
+
+    insert into quiz_questions (
+      quiz_id,
+      question,
+      question_type,
+      correct_answer,
+      options,
+      correct_index,
+      position
+    )
+    values
+      (
+        tatacara_quiz_id,
+        'Apakah perbuatan pertama selepas berdiri dalam solat?',
+        'multiple_choice',
+        'Takbiratul ihram',
+        array['Baca Tahiyyat', 'Takbiratul ihram', 'Rukuk', 'Sujud']::text[],
+        1,
+        0
+      ),
+      (
+        tatacara_quiz_id,
+        'Surah apakah yang wajib dibaca dalam setiap rakaat?',
+        'multiple_choice',
+        'Surah Al-Fatihah',
+        array['Surah Al-Ikhlas', 'Surah Al-Fatihah', 'Surah Al-Kafirun', 'Surah An-Nas']::text[],
+        1,
+        1
+      ),
+      (
+        tatacara_quiz_id,
+        'Susun urutan pergerakan solat yang betul.',
+        'drag_drop',
+        'Takbiratul ihram, rukuk, sujud',
+        array['Takbiratul ihram', 'Rukuk', 'Sujud']::text[],
+        0,
+        2
+      ),
+      (
+        tatacara_quiz_id,
+        'Pada waktu rukuk, bahagian badan yang perlu lurus adalah...',
+        'multiple_choice',
+        'Belakang',
+        array['Lengan', 'Belakang', 'Leher', 'Pinggang']::text[],
+        1,
+        3
+      ),
+      (
+        tatacara_quiz_id,
+        'Berapa kali sujud dilakukan dalam satu rakaat?',
+        'multiple_choice',
+        'Dua kali',
+        array['Sekali', 'Dua kali', 'Tiga kali', 'Empat kali']::text[],
+        1,
+        4
+      ),
+      (
+        tatacara_quiz_id,
+        'Lengkapkan perkataan: Pergerakan bangun dari rukuk disebut ______.',
+        'jigsaw',
+        'iktidal',
+        array[]::text[],
+        0,
+        5
+      ),
+      (
+        tatacara_quiz_id,
+        'Apakah bacaan atau amalan yang dilakukan semasa duduk antara dua sujud?',
+        'multiple_choice',
+        'Duduk sebentar dan membaca doa',
+        array[
+          'Duduk sebentar dan membaca doa',
+          'Melakukan takbiratul ihram',
+          'Membaca Surah Al-Fatihah',
+          'Memberi salam'
+        ]::text[],
+        0,
+        6
+      ),
+      (
+        tatacara_quiz_id,
+        'Apakah amalan terakhir dalam solat?',
+        'multiple_choice',
+        'Memberi salam',
+        array['Rukuk', 'Sujud', 'Memberi salam', 'Iktidal']::text[],
+        2,
+        7
+      );
+  end if;
+end $$;
+
 insert into storage.buckets (id, name, public, allowed_mime_types)
 values (
   'quiz-images',
